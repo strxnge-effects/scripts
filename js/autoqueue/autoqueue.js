@@ -7,19 +7,19 @@ import tumblr from "tumblr.js";
 
 // authenticate using info found in ./config.json
 const client = tumblr.createClient({
-  consumer_key: config["consumer_key"],
-  consumer_secret: config["consumer_secret"],
-  token: config["token"],
-  token_secret: config["token_secret"]
+  consumer_key: config.consumer_key,
+  consumer_secret: config.consumer_secret,
+  token: config.token,
+  token_secret: config.token_secret
 });
 
 
 prompt.start();
-prompt.get(["pixiv source", "image url", "author", "tags"], function (err, result) {
+prompt.get(["source", "image_url", "author", "tags"], function (err, result) {
   if (err) { return onErr(err); }
 
   (async () => {
-    let author = await getPixivAuthor(result["author"]) 
+    let author = await getPixivAuthor(result.author) 
     let date = await getQueue()
 
     generatePostContents(result, author, date);
@@ -28,19 +28,21 @@ prompt.get(["pixiv source", "image url", "author", "tags"], function (err, resul
 
 
 async function getQueue() {
-  let response = await client.blogQueue(`${config["blog_id"]}.tumblr.com`, { offset: -20 });
+  let response = await client.blogQueue(`${config.blog_id}.tumblr.com`, { offset: -20 });
   // request last 20 queued posts from blog
 
-  for (let obj of response["posts"].reverse()) { // check date of last scheduled post
+  for (let obj of response.posts.reverse()) {
+    // check date of last scheduled post
     let date = new Date();
-    date.setDate(date.getDate() + 1); // publish_on defaults to tomorrow at the same time
+    date.setDate(date.getDate() + 1);
+    // publish_on defaults to tomorrow at the same time
 
-    if (obj["queued_state"] == "scheduled") {
+    if (obj.queued_state == "scheduled") {
       // if found, schedule new post for 1 day after latest scheduled post
-      let date = new Date(obj["publish_on"])
+      let date = new Date(obj.publish_on)
       date.setDate(date.getDate() + 1);
 
-      return date
+      return(date);
     }
   }
 }
@@ -55,18 +57,19 @@ async function getPixivAuthor(pixivAuthorPage) {
       let author = doc.window.document.querySelector("title").textContent.split(" - ")[0];
       return(author);
     })
+    .catch(error => console.error(error));
 
   return(author);
 }
 
 
 async function generatePostContents(result, author, date) {
-  await client.createPost(config["blog_id"], {
+  await client.createPost(config.blog_id, {
     content: [
       {
         type: "image",
         media: {
-          "url": result["image url"],
+          "url": result.image_url,
           "type": "image"
         }
       },
@@ -78,18 +81,18 @@ async function generatePostContents(result, author, date) {
             "start": 0,
             "end": author.length,
             "type": "link",
-            "url": result["author"]
+            "url": result.author
           }
         ]
       }
     ],
-    source_url: result["pixiv source"],
-    tags: [
-      "art", "utau", result["tags"]
-    ],
+    publish_on: date,
+    source_url: result.source,
     state: "queued",
-    publish_on: date
+    tags: [
+      "art", "utau", result.tags
+    ]
   });
 
-  console.log(`scheduled on ${config["blog_id"]} at ${date}`)
+  console.log(`scheduled on ${config.blog_id} at ${date}`);
 }
