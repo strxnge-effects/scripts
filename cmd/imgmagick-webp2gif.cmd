@@ -4,7 +4,7 @@ set attr=%~a1
 set dirattr=%attr:~0,1%
 if /i "%dirattr%"=="d" goto is_folder
 
-magick mogrify -dispose previous -coalesce -format gif "%~p1%~n1.webp"
+magick mogrify -dispose previous -coalesce -format gif "%1"
 goto eof
 
 :is_folder
