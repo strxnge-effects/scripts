@@ -1,12 +1,12 @@
 echo off
 :begin
 set filetype=%~x1
-echo FFMPEG-CONVERT
-echo ==============
+echo FFMPEG-AUDIOCONVERT
+echo ===================
 echo select conversion for file %1:
-echo 1) 128kbps mp3 conversion
-echo 2) 196kbps mp3 conversion
-echo 3) flac conversion
+echo 1) 128kbps mp3
+echo 2) 196kbps mp3
+echo 3) flac
 set /p op=your selection: 
 if %op%==1 goto 128kmp3
 if %op%==2 goto 196kmp3
